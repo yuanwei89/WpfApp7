@@ -3,14 +3,16 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
         xmlns:local="clr-namespace:WpfApp7"
         mc:Ignorable="d"
-        Title="AOI空氣品質監測系統" Height="450" Width="800">
+        Title="AOI空氣品質監測系統" Height="1000" Width="1400" Margin="10,0,0,0">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="80"/>
-            <RowDefinition Height="600"/>
+            <RowDefinition Height="600*"/>
             <RowDefinition Height="30"/>
+            
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="250*"/>
@@ -19,7 +21,25 @@
         </Grid.ColumnDefinitions>
         <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Height="80" Background="AliceBlue">
             <Label Content="AOI空氣品質監測系統" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="30,0,0,0"/>
-           <TextBox x:Name=""
+            <TextBox x:Name="UrlTexBox" Width="1000" Height="40" Margin="10,0,0,0" VerticalContentAlignment="Center"/>
+            <Button x:Name="GetAqiButton" Content="取得AQI" Width="100" Height="40" Margin="20,0,0,0" FontSize="24"/>
         </StackPanel>
+        <Border Grid.Row="1" Margin="2"  BorderBrush="Red" BorderThickness="1">
+            <DataGrid/>
+        </Border>
+        <GridSplitter Grid.Row="1" Grid.Column="1" Width="5" Background="Gray" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+        <Border Grid.Row="1" Grid.Column="2" Margin="2" BorderBrush="#FF5101EE" BorderThickness="1">
+            <WrapPanel/>
+        </Border>
+        <lvc:CartesianChart x:Name="AqiChart" Grid.Column="2" Grid.Row="1" Margin="2" BorderBrush="Black" BorderThickness="1">
+            <lvc:CartesianChart.AxisX>
+                <lvc:Axis Title="數值" FontSize="14"/>
+            </lvc:CartesianChart.AxisX>
+        </lvc:CartesianChart>
+        <StatusBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Background="#FFE6C7FF">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusTextBlock" Text="Ready" FontSize="14"/>
+            </StatusBarItem>
+        </StatusBar>
     </Grid>
 </Window>
