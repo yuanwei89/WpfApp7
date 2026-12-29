@@ -6,40 +6,218 @@
         xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
         xmlns:local="clr-namespace:WpfApp7"
         mc:Ignorable="d"
-        Title="AOI空氣品質監測系統" Height="1000" Width="1400" Margin="10,0,0,0">
+        Title="臺南市 YouBike 即時使用情況監測系統" Height="840" Width="1400"
+        WindowStartupLocation="CenterScreen">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="80"/>
-            <RowDefinition Height="600*"/>
-            <RowDefinition Height="30"/>
-            
+            <RowDefinition Height="75"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="32"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250*"/>
+            <ColumnDefinition Width="510" MinWidth="300"/>
             <ColumnDefinition Width="5"/>
-            <ColumnDefinition Width="600*"/>
+            <ColumnDefinition Width="*" MinWidth="460"/>
         </Grid.ColumnDefinitions>
-        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Height="80" Background="AliceBlue">
-            <Label Content="AOI空氣品質監測系統" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="30,0,0,0"/>
-            <TextBox x:Name="UrlTexBox" Width="1000" Height="40" Margin="10,0,0,0" VerticalContentAlignment="Center"/>
-            <Button x:Name="GetAqiButton" Content="取得AQI" Width="100" Height="40" Margin="20,0,0,0" FontSize="24"/>
-        </StackPanel>
-        <Border Grid.Row="1" Margin="2"  BorderBrush="Red" BorderThickness="1">
-            <DataGrid/>
-        </Border>
-        <GridSplitter Grid.Row="1" Grid.Column="1" Width="5" Background="Gray" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
-        <Border Grid.Row="1" Grid.Column="2" Margin="2" BorderBrush="#FF5101EE" BorderThickness="1">
-            <WrapPanel/>
-        </Border>
-        <lvc:CartesianChart x:Name="AqiChart" Grid.Column="2" Grid.Row="1" Margin="2" BorderBrush="Black" BorderThickness="1">
-            <lvc:CartesianChart.AxisX>
-                <lvc:Axis Title="數值" FontSize="14"/>
-            </lvc:CartesianChart.AxisX>
-        </lvc:CartesianChart>
+
+        <!-- Row 0：頂部工具列（臺南市 API 網址 ＋ 即時取得 ＋ 開啟本地 JSON） -->
+        <DockPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Background="#FFFFBB80" LastChildFill="True">
+            <Label Content="臺南市 YouBike 即時監測" FontSize="19" FontWeight="Bold" Foreground="#FF1E3A8A"
+                   VerticalAlignment="Center" Margin="16,0,10,0" DockPanel.Dock="Left"/>
+
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,16,0">
+                <Button x:Name="GetYouBikeButton" Content="即時取得資料" Width="120" Height="38"
+                        FontSize="15" FontWeight="Bold" Background="#FF2563EB" Foreground="White"
+                        Margin="0,0,8,0" Click="GetYouBikeButton_Click"/>
+                <Button x:Name="OpenJsonButton" Content="開啟本地 JSON" Width="125" Height="38"
+                        FontSize="15" FontWeight="SemiBold" Background="#FF0F766E" Foreground="White"
+                        Click="OpenJsonButton_Click"/>
+            </StackPanel>
+
+            <TextBox x:Name="UrlTextBox" Height="38" FontSize="13.5"
+                     VerticalContentAlignment="Center" Padding="8,0"/>
+        </DockPanel>
+
+        <!-- Row 1, Col 0：左側分頁（臺南站點明細含距離 ＋ 完整 JSON 內容 ContentTextBox） -->
+        <TabControl Grid.Row="1" Grid.Column="0" Margin="6">
+            <TabItem Header="臺南站點明細">
+                <Border BorderBrush="#FFCBD5E1" BorderThickness="1">
+                    <DataGrid x:Name="RecordDataGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                              AlternatingRowBackground="#FFF8FAFC" RowHeight="28" FontSize="13">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="距離" Binding="{Binding DistanceDisplay}" Width="68"/>
+                            <DataGridTextColumn Header="狀態" Binding="{Binding AvailabilityStatus}" Width="75"/>
+                            <DataGridTextColumn Header="行政區" Binding="{Binding District}" Width="68"/>
+                            <DataGridTextColumn Header="站點名稱" Binding="{Binding StationName}" Width="165"/>
+                            <DataGridTextColumn Header="可借" Binding="{Binding AvailableBikes}" Width="46"/>
+                            <DataGridTextColumn Header="空位" Binding="{Binding EmptySpaces}" Width="46"/>
+                            <DataGridTextColumn Header="總格" Binding="{Binding TotalSpaces}" Width="46"/>
+                            <DataGridTextColumn Header="2.0" Binding="{Binding GeneralBikes}" Width="42"/>
+                            <DataGridTextColumn Header="電輔" Binding="{Binding ElectricBikes}" Width="42"/>
+                            <DataGridTextColumn Header="地址" Binding="{Binding Address}" Width="210"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </TabItem>
+            <TabItem Header="完整 JSON 內容">
+                <Border BorderBrush="#FFCBD5E1" BorderThickness="1">
+                    <TextBox x:Name="ContentTextBox" IsReadOnly="True"
+                             FontFamily="Consolas" FontSize="12"
+                             AcceptsReturn="True" TextWrapping="NoWrap"
+                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                             Padding="6" Background="#FF1E293B" Foreground="#FFE2E8F0"/>
+                </Border>
+            </TabItem>
+        </TabControl>
+
+        <!-- Row 1, Col 1：可拖拉分隔線 -->
+        <GridSplitter Grid.Row="1" Grid.Column="1" Width="5" Background="#FFCBD5E1"
+                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+
+        <!-- Row 1, Col 2：右側（篩選與 GPS 定位列 ＋ 圖表類型選擇 ＋ CartesianChart ＋ 下方欄位 CheckBox 區） -->
+        <Grid Grid.Row="1" Grid.Column="2" Margin="6">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 第 0 列：基本篩選 ＋ GPS 定位搜尋列 -->
+            <Border Grid.Row="0" Background="#FFF8FAFC" BorderBrush="#FFCBD5E1" BorderThickness="1"
+                    CornerRadius="4" Padding="10,8" Margin="0,0,0,6">
+                <StackPanel>
+                    <!-- 第一排：行政區、車輛狀態、關鍵字、彙總切換 -->
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
+                        <TextBlock Text="行政區：" VerticalAlignment="Center" FontSize="14" FontWeight="Bold" Margin="0,0,4,0"/>
+                        <ComboBox x:Name="DistrictComboBox" Width="125" Height="28" FontSize="13" Margin="0,0,12,0"
+                                  SelectionChanged="FilterControl_Changed"/>
+
+                        <TextBlock Text="車輛狀態：" VerticalAlignment="Center" FontSize="14" FontWeight="Bold" Margin="0,0,4,0"/>
+                        <ComboBox x:Name="StatusFilterComboBox" Width="125" Height="28" FontSize="13" Margin="0,0,12,0"
+                                  SelectionChanged="FilterControl_Changed">
+                            <ComboBoxItem Content="全部站點" IsSelected="True"/>
+                            <ComboBoxItem Content="正常有車"/>
+                            <ComboBoxItem Content="無車可借"/>
+                            <ComboBoxItem Content="無空位可還"/>
+                            <ComboBoxItem Content="暫停營運"/>
+                        </ComboBox>
+
+                        <TextBlock Text="關鍵字：" VerticalAlignment="Center" FontSize="14" FontWeight="Bold" Margin="0,0,4,0"/>
+                        <TextBox x:Name="SearchTextBox" Width="130" Height="28" FontSize="13"
+                                 VerticalContentAlignment="Center" Padding="5,0" Margin="0,0,12,0"
+                                 TextChanged="SearchTextBox_TextChanged"/>
+
+                        <CheckBox x:Name="GroupByDistrictCheckBox" Content="以行政區彙總顯示"
+                                  VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
+                                  IsChecked="True" Checked="FilterControl_Changed" Unchecked="FilterControl_Changed"/>
+                    </WrapPanel>
+
+                    <!-- 第二排（新增）：GPS 定位搜尋與範圍設定 -->
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="GpsLocateButton" Content="📍 GPS 定位搜尋" Height="28" Padding="10,0"
+                                FontSize="13" FontWeight="Bold" Background="#FFEA580C" Foreground="White"
+                                Margin="0,0,10,0" Click="GpsLocateButton_Click"/>
+
+                        <TextBlock Text="定位模式：" VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Margin="0,0,4,0"/>
+                        <ComboBox x:Name="RadiusComboBox" Width="155" Height="28" FontSize="13" Margin="0,0,10,0"
+                                  SelectionChanged="RadiusComboBox_SelectionChanged">
+                            <ComboBoxItem Content="自動鎖定最近行政區" Tag="NearestDistrict" IsSelected="True"/>
+                            <ComboBoxItem Content="1 公里內" Tag="1"/>
+                            <ComboBoxItem Content="2 公里內" Tag="2"/>
+                            <ComboBoxItem Content="5 公里內" Tag="5"/>
+                            <ComboBoxItem Content="10 公里內" Tag="10"/>
+                            <ComboBoxItem Content="依距離排序（不限）" Tag="AllSorted"/>
+                        </ComboBox>
+
+                        <TextBlock Text="座標：" VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Margin="0,0,4,0"/>
+                        <TextBox x:Name="UserCoordsTextBox" Width="155" Height="28" FontSize="12.5"
+                                 VerticalContentAlignment="Center" Padding="5,0" Margin="0,0,6,0"
+                                 ToolTip="格式：緯度, 經度（例：23.0226, 120.2266）。可直接從 Google 地圖右鍵複製座標貼上"/>
+
+                        <Button x:Name="ApplyCoordsButton" Content="套用座標" Height="28" Padding="8,0"
+                                FontSize="13" Background="#FF475569" Foreground="White"
+                                Margin="0,0,6,0" Click="ApplyCoordsButton_Click"/>
+
+                        <Button x:Name="ClearGpsButton" Content="清除定位" Height="28" Padding="8,0"
+                                FontSize="13" Background="#FFE2E8F0" Foreground="#FF1E293B"
+                                Click="ClearGpsButton_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 第 1 列：選擇圖表呈現類型 -->
+            <GroupBox Grid.Row="1" Header="選擇圖表呈現類型" FontSize="14" FontWeight="Bold"
+                      Foreground="#FF1E293B" BorderBrush="#FF60A5FA" BorderThickness="1.2"
+                      Padding="10,6" Margin="0,0,0,6">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <RadioButton x:Name="ColumnRadioButton" Content="直條圖 (Column)" Tag="Column"
+                                 GroupName="ChartTypeGroup" IsChecked="True"
+                                 FontSize="14" FontWeight="Normal" Margin="0,2,20,2"
+                                 Checked="ChartTypeRadioButton_Checked"/>
+                    <RadioButton x:Name="LineRadioButton" Content="折線圖 (Line)" Tag="Line"
+                                 GroupName="ChartTypeGroup"
+                                 FontSize="14" FontWeight="Normal" Margin="0,2,20,2"
+                                 Checked="ChartTypeRadioButton_Checked"/>
+                    <RadioButton x:Name="StackedColumnRadioButton" Content="堆疊長條圖 (StackedColumn)" Tag="StackedColumn"
+                                 GroupName="ChartTypeGroup"
+                                 FontSize="14" FontWeight="Normal" Margin="0,2,20,2"
+                                 Checked="ChartTypeRadioButton_Checked"/>
+                    <RadioButton x:Name="ScatterRadioButton" Content="散佈圖 (Scatter)" Tag="Scatter"
+                                 GroupName="ChartTypeGroup"
+                                 FontSize="14" FontWeight="Normal" Margin="0,2,0,2"
+                                 Checked="ChartTypeRadioButton_Checked"/>
+                </WrapPanel>
+            </GroupBox>
+
+            <!-- 第 2 列：LiveCharts 圖表 -->
+            <Border Grid.Row="2" BorderBrush="#FF334155" BorderThickness="1" Background="White" Padding="8">
+                <lvc:CartesianChart x:Name="YouBikeChart" LegendLocation="Top">
+                    <lvc:CartesianChart.AxisX>
+                        <lvc:Axis x:Name="ChartAxisX" Title="臺南市各行政區 / 站點" LabelsRotation="25" FontSize="12">
+                            <lvc:Axis.Separator>
+                                <lvc:Separator Step="1"/>
+                            </lvc:Axis.Separator>
+                        </lvc:Axis>
+                    </lvc:CartesianChart.AxisX>
+                    <lvc:CartesianChart.AxisY>
+                        <lvc:Axis x:Name="ChartAxisY" Title="數量（輛 / 格）" MinValue="0" FontSize="12"/>
+                    </lvc:CartesianChart.AxisY>
+                </lvc:CartesianChart>
+            </Border>
+
+            <!-- 第 3 列：Chart 下方區域，所有資料欄位 CheckBox -->
+            <Border Grid.Row="3" Margin="0,6,0,0" BorderBrush="#FF5101EE" BorderThickness="1.5"
+                    Background="#FFF5F3FF" CornerRadius="4" Padding="10,8">
+                <StackPanel>
+                    <TextBlock Text="選擇要呈現在圖表的臺南 YouBike 資料欄位（勾選後即時更新）："
+                               FontSize="14" FontWeight="Bold" Foreground="#FF4C1D95" Margin="0,0,0,6"/>
+                    <WrapPanel x:Name="FieldWrapPanel" Orientation="Horizontal"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Row 2：StatusBar 呈現操作歷程、定位結果與勾選欄位 -->
         <StatusBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Background="#FFE6C7FF">
-            <StatusBarItem>
-                <TextBlock x:Name="StatusTextBlock" Text="Ready" FontSize="14"/>
+            <StatusBarItem Background="#FFB0BEFF">
+                <TextBlock x:Name="StatusTextBlock" Text="就緒：請點擊「即時取得資料」或直接按「GPS 定位搜尋」載入附近站點。"
+                           FontSize="13.5" FontWeight="SemiBold" Margin="6,0"/>
             </StatusBarItem>
         </StatusBar>
+
+        <!-- 全視窗讀取進度方塊 -->
+        <Grid x:Name="LoadingOverlay" Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" Grid.ColumnSpan="3"
+              Background="#80000000" Visibility="Collapsed">
+            <Border Width="340" Height="130" Background="White" CornerRadius="10"
+                    BorderBrush="#FF2563EB" BorderThickness="2"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20">
+                    <TextBlock x:Name="LoadingTextBlock" Text="資料讀取中....."
+                               FontSize="20" FontWeight="Bold" Foreground="#FF1E3A8A"
+                               HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                    <ProgressBar Width="260" Height="18" IsIndeterminate="True" Foreground="#FF2563EB"/>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Window>
