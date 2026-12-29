@@ -21,7 +21,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- Row 0：頂部工具列（臺南市 API 網址 ＋ 即時取得 ＋ 開啟本地 JSON） -->
-        <DockPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Background="#FFFFBB80" LastChildFill="True">
+        <DockPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Background="#FF9FF7B8" LastChildFill="True">
             <Label Content="臺南市 YouBike 即時監測" FontSize="19" FontWeight="Bold" Foreground="#FF1E3A8A"
                    VerticalAlignment="Center" Margin="16,0,10,0" DockPanel.Dock="Left"/>
 
