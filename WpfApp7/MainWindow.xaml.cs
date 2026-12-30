@@ -460,8 +460,12 @@ namespace WpfApp7
             {
                 YouBikeChart.Series = newSeries;
                 ChartAxisX.Labels = Array.Empty<string>();
+                ChartAxisX.MinValue = double.NaN;
+                ChartAxisX.MaxValue = double.NaN;
                 return;
             }
+
+            int labelCount;
 
             if (GroupByDistrictCheckBox.IsChecked == true)
             {
@@ -473,6 +477,7 @@ namespace WpfApp7
 
                 ChartAxisX.Title = "臺南市行政區（依總車位排序）";
                 ChartAxisX.Labels = grouped.Select(g => $"{g.Key}({g.Count()}站)").ToArray();
+                labelCount = grouped.Count;
                 bool showLabels = grouped.Count <= 15;
 
                 foreach (ChartFieldOption field in selectedFields)
@@ -496,6 +501,7 @@ namespace WpfApp7
                         ? $"{ShortenName(s.StationName, 10)} ({s.DistanceDisplay})"
                         : ShortenName(s.StationName, 12)).ToArray();
 
+                labelCount = displayList.Count;
                 bool showLabels = displayList.Count <= 15;
 
                 foreach (ChartFieldOption field in selectedFields)
@@ -503,6 +509,18 @@ namespace WpfApp7
                     var values = displayList.Select(field.ValueSelector);
                     newSeries.Add(CreateSeries(field, values, showLabels));
                 }
+            }
+
+            // 修正散佈圖左右留白：讓第 1 站與最後 1 站的點和底部站名完整顯示、不被切掉
+            if (_selectedChartType == "Scatter")
+            {
+                ChartAxisX.MinValue = -0.5;
+                ChartAxisX.MaxValue = labelCount - 0.5;
+            }
+            else
+            {
+                ChartAxisX.MinValue = double.NaN;
+                ChartAxisX.MaxValue = double.NaN;
             }
 
             YouBikeChart.Series = newSeries;
@@ -546,7 +564,8 @@ namespace WpfApp7
                         StrokeThickness = 1,
                         MinPointShapeDiameter = 10,
                         MaxPointShapeDiameter = 12,
-                        DataLabels = showDataLabels
+                        // 散佈圖固定關閉 DataLabels（避免多欄位長文字重疊），改由滑鼠懸停 Tooltip 檢視詳細數值
+                        DataLabels = false
                     };
 
                 case "Column":
