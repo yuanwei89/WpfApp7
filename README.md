@@ -2,7 +2,7 @@
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D6?logo=windows)](https://github.com/yuanwei89/WpfApp7/releases/latest)
 [![Framework](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
-[![Data](https://img.shields.io/badge/Open%20Data-臺南市政府-16A34A)](https://soa.tainan.gov.tw/Api/Service/Get/0d280777-a342-4047-aff7-a621bfa41bb6)
+[![Data](https://img.shields.io/badge/Open%20Data-臺南市政府-16A34A)](https://data.tainan.gov.tw/DataSet/Detail/714a0552-177a-4a8e-afd8-e15756a3d87c)
 
 一套以 **C# WPF** 開發的桌面監測與視覺化儀表板，直接串接臺南市政府資料開放平臺（Open Data）免金鑰即時 API。
 
