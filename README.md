@@ -60,7 +60,7 @@
 <!-- * 🎥 **操作介紹影片**：[點此觀看 YouTube 5 分鐘功能示範](你的YouTube影片連結) -->
 
 <!-- 之後在 GitHub 編輯此檔案時，可直接把主畫面截圖拖曳進來替換下行 -->
-> *https://youtu.be/seZ1CfTJ6dA?si=WNQPcPtvICyuyjwA*
+> *https://youtu.be/NEuoJs-bSZg*
 
 ---
 
